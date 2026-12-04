@@ -1,0 +1,9 @@
+<!doctype html><html><head><meta charset="utf-8"><title>view</title>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
+<style>html,body{margin:0;height:100%;background:#e8e1d3}#wrap{display:flex;height:100vh}model-viewer{flex:1;height:100%}</style></head>
+<body><div id="wrap"></div>
+<script>
+const q=new URLSearchParams(location.search); const srcs=(q.get('src')||'').split(',');
+const orbits=(q.get('orbit')||'0deg 85deg auto').split(',');
+for(const s of srcs){for(const o of orbits){const m=document.createElement('model-viewer');m.src=s;m.setAttribute('camera-controls','');m.setAttribute('environment-image','neutral');m.cameraOrbit=o;if(q.get('anim')){m.setAttribute('autoplay','');m.animationName=q.get('anim');}document.getElementById('wrap').appendChild(m);}}
+</script></body></html>

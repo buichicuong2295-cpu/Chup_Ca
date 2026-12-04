@@ -1,0 +1,244 @@
+{
+ "gpu": {},
+ "warnings": [
+  "rig check (hand twist): Both hands' visible finger names match their anatomical order, but in the fist views the coloured chains curl in a different orientation from the white reference, most visibly at the thumbs and index fingers. Renaming cannot correct this."
+ ],
+ "timings": {
+  "probe_mesh": 1.9,
+  "autorig": 34.0,
+  "rig_inspect": 1.7,
+  "auto_bone_map": 0.1,
+  "mixamo_rig_0_0": 5.6,
+  "upright_0_0": 1.4,
+  "bone_views_0_0": 2.7,
+  "demo_0_0": 4.6,
+  "rig_demo_0_0": 3.2,
+  "apply_library": 4.5,
+  "forearm_twist": 0.3,
+  "post_total": 81.8
+ },
+ "mesh": {
+  "vertices": 38823,
+  "faces": 48000,
+  "height": 0.999,
+  "armatures": []
+ },
+ "autorig_job": "e88d3d536ba64d0d99814daa0bf25ad6",
+ "rig": {
+  "source": "autorig",
+  "seed": 42,
+  "bones": 48,
+  "fingers": 18,
+  "notes": [
+   "Left thumb: root nearest the wrist",
+   "Right thumb: root nearest the wrist",
+   "spine named from the shoulders' attachment: bone_2 Spine1->Spine2, bone_3 Spine2->Neck"
+  ],
+  "bone_names": "mixamorig:<Mixamo name>",
+  "end_bones": 9,
+  "end_surface_mm": {
+   "LeftHandThumb4": 5.2,
+   "LeftHandIndex4": 5.5,
+   "LeftHandMiddle4": 5.4,
+   "LeftToe_End": 2.7,
+   "RightHandThumb4": 5.3,
+   "RightHandIndex4": 5.6,
+   "RightHandMiddle4": 5.4,
+   "RightToe_End": 3.0,
+   "HeadTop_End": 31.8
+  },
+  "dropped_bones": 31,
+  "dropped_to": {
+   "bone_5": "Head_Acc1_1 -> Head",
+   "bone_6": "Head_Acc1_2 -> Head",
+   "bone_7": "Head_Acc1_3 -> Head",
+   "bone_8": "Head_Acc1_4 -> Head",
+   "bone_9": "Head_Acc1_5 -> Head",
+   "bone_10": "Head_Acc1_6 -> Head",
+   "bone_11": "Head_Acc1_7 -> Head",
+   "bone_12": "Head_Acc1_8 -> Head",
+   "bone_13": "Head_Acc1_9 -> Head",
+   "bone_14": "Head_Acc1_10 -> Head",
+   "bone_15": "Head_Acc1_11 -> Head",
+   "bone_16": "Head_Acc1_12 -> Head",
+   "bone_17": "Head_Acc1_13 -> Head",
+   "bone_18": "Head_Acc1_14 -> Head",
+   "bone_19": "Head_Acc1_15 -> Head",
+   "bone_20": "Head_Acc1_16 -> Head",
+   "bone_21": "Head_Acc1_17 -> Head",
+   "bone_22": "Head_Acc1_18 -> Head",
+   "bone_23": "Head_Acc1_19 -> Head",
+   "bone_24": "Head_Acc1_20 -> Head",
+   "bone_25": "Head_Acc1_21 -> Head",
+   "bone_26": "Head_Acc1_22 -> Head",
+   "bone_27": "Head_Acc1_23 -> Head",
+   "bone_28": "Head_Acc1_24 -> Head",
+   "bone_29": "Head_Acc1_25 -> Head",
+   "bone_30": "Head_Acc1_26 -> Head",
+   "bone_31": "Head_Acc1_27 -> Head",
+   "bone_32": "Head_Acc1_28 -> Head",
+   "bone_33": "Head_Acc1_29 -> Head",
+   "bone_34": "Head_Acc1_30 -> Head"
+  },
+  "upright": {
+   "applied": false,
+   "lean_deg": 0.0,
+   "body_deg": [
+    2.7,
+    0.0
+   ],
+   "sole_deg": [
+    -57.6,
+    -4.2
+   ]
+  }
+ },
+ "agent_calls": [
+  {
+   "caller": "gemx-motion/62a85ede5dbe4707b3fe10d77c1d835b/rigcheck",
+   "seconds": 20.5,
+   "model": "gpt-6.1-sol"
+  }
+ ],
+ "rig_check": {
+  "checked": true,
+  "ok": true,
+  "fixes": [],
+  "rejected": [],
+  "verdicts": [
+   {
+    "ok": true,
+    "left_right_swapped": false,
+    "fingers_left": [
+     "Thumb",
+     "Index",
+     "Middle"
+    ],
+    "fingers_right": [
+     "Thumb",
+     "Index",
+     "Middle"
+    ],
+    "renames": [],
+    "rerig": false,
+    "summary": "Left/right assignment and visible body-joint names are correct, and the body demonstrations broadly follow the reference poses. Three named finger chains are visible on each hand; additional finger chains cannot be verified. Both hands show a minor curl-orientation mismatch. No structural rerig is indicated."
+   }
+  ],
+  "problems": [
+   {
+    "area": "hand twist",
+    "issue": "Both hands' visible finger names match their anatomical order, but in the fist views the coloured chains curl in a different orientation from the white reference, most visibly at the thumbs and index fingers. Renaming cannot correct this.",
+    "severity": "minor"
+   }
+  ],
+  "tries": 1
+ },
+ "library": {
+  "motions": 2,
+  "in_place": false,
+  "seconds": 3.3,
+  "mapped_bones": 48,
+  "rig_bones": 48,
+  "hand_twist_deg": {},
+  "foot_fix_deg": {},
+  "foot_slope_deg": {
+   "Left": -6.2,
+   "Right": -6.2
+  },
+  "spine_mix": {
+   "Hips": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Spine": [
+    0.0,
+    0.548,
+    0.295,
+    0.122,
+    0.036,
+    0.0
+   ],
+   "Spine2": [
+    0.0,
+    0.0,
+    0.059,
+    0.941,
+    0.0,
+    0.0
+   ],
+   "Neck": [
+    0.0,
+    0.0,
+    0.0,
+    0.088,
+    0.912,
+    0.0
+   ],
+   "Head": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  "torso": {
+   "error": 2.25,
+   "lean_error": [
+    5.34,
+    9.99,
+    "ninjajump_idle_loop"
+   ],
+   "rebuilt": false,
+   "error_if_rebuilt": 1.887,
+   "lean_if_rebuilt": [
+    2.82,
+    6.01,
+    "zombie_scratch"
+   ]
+  }
+ },
+ "forearm_twist": {
+  "applied": true,
+  "bones": [
+   "mixamorig:LeftForeArmTwist01",
+   "mixamorig:LeftForeArmTwist02",
+   "mixamorig:LeftForeArmTwist03",
+   "mixamorig:RightForeArmTwist01",
+   "mixamorig:RightForeArmTwist02",
+   "mixamorig:RightForeArmTwist03"
+  ],
+  "mode": {
+   "Left": "added",
+   "Right": "added"
+  },
+  "steps": {
+   "Left": 4,
+   "Right": 4
+  },
+  "vertices_reweighted": 3907,
+  "clips": 2,
+  "sides": {
+   "Left": {
+    "max_roll_deg": 25.5,
+    "max_step_deg": 5.5,
+    "worst_clip": "walk_loop"
+   },
+   "Right": {
+    "max_roll_deg": 25.5,
+    "max_step_deg": 5.5,
+    "worst_clip": "walk_loop"
+   }
+  },
+  "check": {
+   "elbow_roll_deg": 0.0,
+   "hand_error_keys_deg": 0.0,
+   "hand_error_between_keys_deg": 0.014
+  }
+ }
+}

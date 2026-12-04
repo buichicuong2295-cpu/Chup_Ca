@@ -1,0 +1,121 @@
+STATUS pass=form-refinement completed=2 blocked=none next=diagnose_render.py
+{
+  "passed": false,
+  "checks": {
+    "silhouetteIoU": 0.5867,
+    "aspectRatioDelta": 0.1143,
+    "scaleDelta": 0.2382,
+    "bilateralSymmetryError": 0.0197,
+    "colorDelta": {
+      "checked": 24,
+      "maxDeltaE": 12.38,
+      "perComponent": [
+        {
+          "componentId": null,
+          "deltaE": 12.38
+        },
+        {
+          "componentId": null,
+          "deltaE": 12.38
+        },
+        {
+          "componentId": null,
+          "deltaE": 12.38
+        },
+        {
+          "componentId": null,
+          "deltaE": 12.38
+        },
+        {
+          "componentId": null,
+          "deltaE": 12.38
+        },
+        {
+          "componentId": null,
+          "deltaE": 12.38
+        },
+        {
+          "componentId": null,
+          "deltaE": 12.38
+        },
+        {
+          "componentId": null,
+          "deltaE": 12.38
+        },
+        {
+          "componentId": null,
+          "deltaE": 12.38
+        },
+        {
+          "componentId": null,
+          "deltaE": 12.38
+        },
+        {
+          "componentId": null,
+          "deltaE": 12.38
+        },
+        {
+          "componentId": null,
+          "deltaE": 12.38
+        },
+        {
+          "componentId": null,
+          "deltaE": 12.38
+        },
+        {
+          "componentId": null,
+          "deltaE": 12.38
+        },
+        {
+          "componentId": null,
+          "deltaE": 12.38
+        },
+        {
+          "componentId": null,
+          "deltaE": 12.38
+        },
+        {
+          "componentId": null,
+          "deltaE": 12.38
+        },
+        {
+          "componentId": null,
+          "deltaE": 12.38
+        },
+        {
+          "componentId": null,
+          "deltaE": 12.38
+        },
+        {
+          "componentId": null,
+          "deltaE": 12.38
+        },
+        {
+          "componentId": null,
+          "deltaE": 9.72
+        },
+        {
+          "componentId": null,
+          "deltaE": 9.72
+        },
+        {
+          "componentId": null,
+          "deltaE": 9.72
+        },
+        {
+          "componentId": null,
+          "deltaE": 9.72
+        }
+      ],
+      "gated": false
+    }
+  },
+  "failures": [
+    "silhouette IoU 0.587 is below threshold 0.85",
+    "aspect-ratio delta 0.114 exceeds threshold 0.05",
+    "scale delta 0.238 exceeds threshold 0.08"
+  ],
+  "maskWarnings": [],
+  "renderHash": "817c0d9e090935a1",
+  "passId": "form-refinement"
+}

@@ -1,0 +1,26 @@
+{
+  "referenceAreaFraction": 0.3105769230769231,
+  "angles": [
+    {
+      "path": "captures\\cartoon-f2-right.png",
+      "areaFraction": 0.29920653533458413,
+      "ratio": 0.9633894636159984,
+      "degenerate": false
+    },
+    {
+      "path": "captures\\cartoon-f2-q34.png",
+      "areaFraction": 0.3232430425265791,
+      "ratio": 1.0407825517883662,
+      "degenerate": false
+    },
+    {
+      "path": "captures\\cartoon-f2-rear.png",
+      "areaFraction": 0.3105769230769231,
+      "ratio": 1.0,
+      "degenerate": false
+    }
+  ],
+  "degenerate": false,
+  "collapseRatio": 0.15,
+  "note": "deterministic; zero token; a flat-plane-faking-a-volume collapses in silhouette area when orbited"
+}

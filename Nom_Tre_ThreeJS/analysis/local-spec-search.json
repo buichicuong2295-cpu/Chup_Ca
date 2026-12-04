@@ -1,0 +1,83 @@
+{
+ "collection": "core_3d",
+ "query": "Nom Tre Bamboo Fish Trap woven bamboo rattan cage lathe surface of revolution bell tube along curve rod lashing instanced repetition radial array",
+ "index": {
+  "status": "rebuilt",
+  "reason": "missing",
+  "fingerprint": "06f0b2ece2935e441653f5c3533f91b3a4d6163f2aec4267559d7d8419bdd040"
+ },
+ "matches": [
+  {
+   "record_id": "core.shader-mapping-cylindergeometry-barrels-round-components",
+   "file_path": "docs/raw/img2threejs-skill-dataset.json",
+   "heading": null,
+   "key_path": "categories.rendering_shader_mapping[4]",
+   "score": 6.959211068229,
+   "snippets": [
+    "... dạng nòng. Recognition cues: Long uniform-cross-section round part (barrel, suppressor, muzzle brake body, cleaning rod, magazine tube) Dấu hiệu nhận diện: Bộ phận tròn có tiết diện đều dài (nòng súng, ống giảm thanh, thân bù giật, cần ..."
+   ],
+   "source_refs": [
+    {
+     "path": "docs/raw/img2threejs-skill-dataset.json",
+     "heading": null,
+     "key_path": "categories.rendering_shader_mapping[4]"
+    }
+   ],
+   "evidence_refs": [
+    {
+     "kind": "source",
+     "ref": "docs/raw/img2threejs-skill-dataset.json",
+     "note": "img2threejs NotebookLM research distillation"
+    }
+   ]
+  },
+  {
+   "record_id": "core.description-scene-graph-relational-triplets",
+   "file_path": "docs/raw/img2threejs-skill-dataset.json",
+   "heading": null,
+   "key_path": "categories.description_conventions[2]",
+   "score": 4.479507614723,
+   "snippets": [
+    "... cues: Use whenever the pipeline needs a machine-readable assembly blueprint rather than a free-text description of how parts relate spatially Dấu hiệu nhận diện: Dùng khi pipeline cần một bản thiết kế lắp ráp máy đọc được thay vì mô ..."
+   ],
+   "source_refs": [
+    {
+     "path": "docs/raw/img2threejs-skill-dataset.json",
+     "heading": null,
+     "key_path": "categories.description_conventions[2]"
+    }
+   ],
+   "evidence_refs": [
+    {
+     "kind": "source",
+     "ref": "docs/raw/img2threejs-skill-dataset.json",
+     "note": "img2threejs NotebookLM research distillation"
+    }
+   ]
+  },
+  {
+   "record_id": "core.pbr-emission",
+   "file_path": "docs/raw/img2threejs-skill-dataset.json",
+   "heading": null,
+   "key_path": "categories.material_pbr[7]",
+   "score": 4.474216559985,
+   "snippets": [
+    "Self-illuminating surface layer independent of scene lighting, used for glowing indicators or self-illum masks. Lớp bề mặt tự phát sáng độc lập với ánh sáng cảnh, dùng cho đèn báo phát sáng hoặc mặt nạ self-illum. Recognition cues: A region ..."
+   ],
+   "source_refs": [
+    {
+     "path": "docs/raw/img2threejs-skill-dataset.json",
+     "heading": null,
+     "key_path": "categories.material_pbr[7]"
+    }
+   ],
+   "evidence_refs": [
+    {
+     "kind": "source",
+     "ref": "docs/raw/img2threejs-skill-dataset.json",
+     "note": "img2threejs NotebookLM research distillation"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,182 @@
+{
+ "gpu": {
+  "frames": 70,
+  "fps": 30.0,
+  "timings": {
+   "motion_s": 5.5,
+   "contact_ik_s": 0.3
+  },
+  "gpu_s": 5.8,
+  "vram": {
+   "allocated_gb": 11.63,
+   "reserved_gb": 12.08,
+   "peak_gb": 11.76,
+   "device_free_gb": 3.57,
+   "device_total_gb": 23.52
+  },
+  "loaded": {}
+ },
+ "warnings": [],
+ "timings": {
+  "export_soma": 18.7,
+  "probe_mesh": 1.4,
+  "upright": 1.1,
+  "rig_rest_joints": 1.2,
+  "to_kimodo": 9.6,
+  "to_tpose_bvh": 0.1,
+  "apply_bvh": 1.8,
+  "floor_check": 1.5,
+  "contact_lock": 0.7,
+  "forearm_twist": 0.1,
+  "export_preview": 9.0,
+  "post_total": 45.3
+ },
+ "export": {
+  "kind": "video",
+  "postprocessed": true,
+  "frames": 70,
+  "fps": 30.0,
+  "steady": {
+   "hz": 1.0,
+   "joint_frames_still": 0.857,
+   "root_frames_still": 0.486
+  },
+  "smooth_hz": 9.0,
+  "lbs_check_max_mm": 43.75,
+  "vertices": 18056,
+  "joints": 78,
+  "lowest_joint_y_m": 0.033
+ },
+ "mesh": {
+  "vertices": 11939,
+  "faces": 12000,
+  "height": 0.989,
+  "armatures": [
+   {
+    "name": "Rig | Nhan vat Chup Ca",
+    "bones": 24,
+    "mixamo_count": 20
+   }
+  ]
+ },
+ "rig": {
+  "source": "input",
+  "bones": 24,
+  "mapped": 20,
+  "upright": {
+   "applied": false,
+   "lean_deg": 1.4,
+   "body_deg": [
+    6.7,
+    1.4
+   ],
+   "sole_deg": [
+    2.4,
+    2.9
+   ]
+  },
+  "floor_y_rest": -0.000275
+ },
+ "rest_sync": [
+  "postprocessed: 70 frames; max bone-direction error after re-rest 0.000 deg; hip-above-sole scale 1.2296; lowest foot joint after scaling +4.4 cm, hips y 0.38-1.03 m",
+  "rig rest sync: 22 rig bones, 20 mapped to SOMA (10 on the rig rest, 10 on the Kimodo T-pose), unmapped (follow parent) ['Grip.L', 'Grip.R']",
+  "rig-rest bones except the hands: max direction error vs GEM-X segments 0.000 deg",
+  "Neck: differs from the Kimodo-BVH rotation by median 0.9, max 2.3 deg (segment over Neck2)",
+  "LeftShoulder: differs from the Kimodo-BVH rotation by median 13.7, max 13.7 deg (twist reference forward instead of palm)",
+  "RightShoulder: differs from the Kimodo-BVH rotation by median 14.3, max 14.3 deg (twist reference forward instead of palm)"
+ ],
+ "retarget": [
+  "APPLY 22 of 24 rig bones driven by the BVH; frames 1-70; root mixamorig:Hips",
+  "WROTE /data/output/af371745073246c2a458e540dc692023/out/animated.glb frames 70"
+ ],
+ "floor": {
+  "frames_checked": 35,
+  "lowest_m": -0.0169,
+  "p10_lowest_m": -0.0044,
+  "highest_lowest_m": 0.0067,
+  "suggested_offset_m": 0.0044
+ },
+ "contact_lock": {
+  "floor": "flat",
+  "leg_m": 0.383,
+  "feet": true,
+  "hands": false,
+  "level": {
+   "deg": 0.23,
+   "fitted_deg": 0.23,
+   "span_m": 0.34
+  },
+  "contacts": {
+   "frames_pct": [
+    77.1,
+    91.4,
+    80.0,
+    94.3
+   ],
+   "runs": [
+    2,
+    2,
+    2,
+    2
+   ]
+  },
+  "hips_moved_cm": {
+   "min": -3.0,
+   "max": -0.34,
+   "lowered_to_reach_max_cm": 0.53,
+   "kept_up_for_legs_max_cm": 2.22
+  },
+  "unreachable_frames": 8,
+  "kept_above_floor_frames": 54,
+  "before": {
+   "speed_p50_cms": 1.63,
+   "speed_p95_cms": 7.71,
+   "drift_p95_cm": 2.03,
+   "stance_y_p50_cm": 0.52,
+   "stance_y_p90_cm": 1.13,
+   "stance_over_2cm": 0.086,
+   "sole_min_cm": -1.69,
+   "under_floor_1cm": 0.014
+  },
+  "after": {
+   "speed_p50_cms": 0.33,
+   "speed_p95_cms": 3.42,
+   "drift_p95_cm": 1.09,
+   "stance_y_p50_cm": -0.0,
+   "stance_y_p90_cm": 0.59,
+   "stance_over_2cm": 0.043,
+   "sole_min_cm": -0.73,
+   "under_floor_1cm": 0.0
+  },
+  "check": {
+   "foot_turn_deg": 0.0001,
+   "ankle_miss_mm": 0.0,
+   "knee_flips": 0,
+   "knees_backward": 0,
+   "knee_bend_added_deg": {
+    "max": 11.3,
+    "frames_over_15": 0
+   },
+   "ankle_accel_max_ms2": [
+    20.0,
+    21.4
+   ],
+   "hips_accel_max_ms2": [
+    24.7,
+    24.8
+   ]
+  },
+  "applied": true
+ },
+ "forearm_twist": {
+  "applied": false,
+  "why": "Left: no twist bones on this rig (only re-baking was asked); Right: no twist bones on this rig (only re-baking was asked)"
+ },
+ "preview": {
+  "fit_rms_mm": 26.8,
+  "reproj_px_median": 19.2,
+  "rig_scale": 0.4651,
+  "rig_fit_mm": 0.0,
+  "bytes": 3465
+ }
+}

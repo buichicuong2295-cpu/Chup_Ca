@@ -1,0 +1,146 @@
+{
+  "fps": 24,
+  "capturePreview": {
+    "radius": 0.50,
+    "trapScale": 1.12
+  },
+  "labels": {
+    "Idle": "Đứng",
+    "Walk": "Lội",
+    "Run": "Chạy nhanh",
+    "RaiseTrap": "Giơ nơm",
+    "SlamTrap": "Úp nơm",
+    "SearchFish": "Mò cá",
+    "LiftFish": "Nhấc cá",
+    "Kick": "Đá",
+    "KnockBack": "Bị đá bay",
+    "Dizzy": "Nằm choáng",
+    "Kiss": "Hôn gió",
+    "HighFive": "Đập tay",
+    "Hug": "Ôm",
+    "Jump": "Nhảy",
+    "Like": "Thả like",
+    "GiveFlower": "Tặng hoa"
+  },
+  "frames": {
+    "SlamTrap": [
+      [
+        10,
+        "trapImpact",
+        "Prop_Nom"
+      ]
+    ],
+    "SearchFish": [
+      [
+        24,
+        "searchBubbles",
+        "Grip.L"
+      ],
+      [
+        32,
+        "searchBubbles",
+        "Grip.L"
+      ],
+      [
+        40,
+        "searchBubbles",
+        "Grip.L"
+      ]
+    ],
+    "LiftFish": [
+      [
+        8,
+        "searchBubbles",
+        "Grip.L"
+      ],
+      [
+        13,
+        "fishVisible",
+        "Grip.L"
+      ]
+    ],
+    "Kick": [
+      [
+        10,
+        "kickSplash",
+        "Foot.R"
+      ]
+    ],
+    "KnockBack": [
+      [
+        16,
+        "landingSplash",
+        "Body"
+      ]
+    ],
+    "Dizzy": [
+      [
+        5,
+        "dizzyStars",
+        "Head"
+      ]
+    ],
+    "Kiss": [
+      [
+        17,
+        "heart",
+        "Grip.L"
+      ]
+    ],
+    "HighFive": [
+      [
+        13,
+        "highFive",
+        "Grip.L"
+      ]
+    ],
+    "Hug": [
+      [
+        18,
+        "heart",
+        "Head"
+      ]
+    ],
+    "Jump": [
+      [
+        21,
+        "landingSplash",
+        "Foot.R"
+      ]
+    ],
+    "Like": [
+      [
+        13,
+        "like",
+        "Grip.L"
+      ]
+    ],
+    "GiveFlower": [
+      [
+        8,
+        "flowerVisible",
+        "Grip.L"
+      ],
+      [
+        21,
+        "heart",
+        "Grip.L"
+      ]
+    ]
+  },
+  "visibility": {
+    "LiftFish": [
+      "Ca_Anim",
+      13,
+      39
+    ],
+    "GiveFlower": [
+      "Hoa_Anim",
+      8,
+      42
+    ]
+  },
+  "after": {
+    "KnockBack": "Dizzy"
+  }
+}

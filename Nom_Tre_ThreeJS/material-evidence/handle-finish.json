@@ -1,0 +1,32 @@
+{
+  "finishClass": "gem-metal",
+  "recipe": {
+    "metalness": 0.75,
+    "roughness": 0.14,
+    "clearcoat": 0.6,
+    "clearcoatRoughness": 0.06,
+    "transmission": 0.0,
+    "ior": 1.5,
+    "envMapIntensity": 1.3,
+    "anisotropy": 0.0,
+    "procedural": "gradient-smoke"
+  },
+  "palette": [
+    "#FBEEE1",
+    "#F6C183",
+    "#E8BD8E",
+    "#F0CBA3",
+    "#EBC79B"
+  ],
+  "paletteHueRisk": [],
+  "gradientAxis": "vertical",
+  "stats": {
+    "meanLum": 204.0,
+    "meanSaturation": 0.381,
+    "gradientStrength": 0.308,
+    "mottle": 0.038,
+    "streakRatio": 1.6,
+    "hueSpread": 0.001,
+    "specularFraction": 0.478
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "objects": 127,
+  "triangles": {
+    "COL_Trang_Phục_Va_Da.003": 13924,
+    "COL_Khuon_Mat.003": 6844,
+    "COL_Toc_Bui.003": 5430,
+    "COL_Non_La.003": 7570,
+    "COL_Gio_Tre_Va_Nom.003": 7083
+  },
+  "deform_bones": 14,
+  "unweighted_vertices": 0,
+  "external_textures": [],
+  "total_triangles": 40851,
+  "glb_triangles": 29389
+}

@@ -1,0 +1,14 @@
+/.mcp.json
+.claude/
+.img2threejs/
+_zps-ai.pyz
+__pycache__/
+*.py[cod]
+*.blend[0-9]*
+Thumbs.db
+Desktop.ini
+.env
+.env.*
+!.env.example
+/Nhan_Vat_Nom_Non_La/log_*.txt
+/Nhan_Vat_Nom_Non_La/rig/log_*.txt

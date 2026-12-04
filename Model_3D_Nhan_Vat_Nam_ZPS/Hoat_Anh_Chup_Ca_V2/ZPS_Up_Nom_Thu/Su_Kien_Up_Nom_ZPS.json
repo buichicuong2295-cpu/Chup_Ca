@@ -1,0 +1,16 @@
+{
+  "fps": 24,
+  "frameOrigin": 0,
+  "previewSurfaceZ": 0.047,
+  "events": [
+    {
+      "clip": "04_Up_Nom_ZPS",
+      "frame": 10,
+      "type": "basketImpact",
+      "socket": "Prop_Nom",
+      "radiusMultiplier": 1.15,
+      "heightMultiplier": 1.15,
+      "timeSeconds": 0.41667
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Nom Tre preview</title>
+<style>html,body{margin:0;height:100%;background:#F7EDE0;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/examples/jsm/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { createNomTreModel } from './dist/createObjectModel.js';
+
+const q = new URLSearchParams(location.search);
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.setSize(innerWidth, innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;   // spec lightingFromPhoto: ACES filmic, exposure 1.0
+renderer.toneMappingExposure = 1.0;
+renderer.shadowMap.enabled = true;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#F7EDE0');
+const camera = new THREE.PerspectiveCamera(Number(q.get('fov') || 22), innerWidth / innerHeight, 0.01, 20);
+
+// lights from spec.lightingFromPhoto
+const key = new THREE.DirectionalLight('#FFF4E2', 2.4); key.position.set(-0.5, 0.8, 0.6).multiplyScalar(3); key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048); Object.assign(key.shadow.camera, { left: -1, right: 1, top: 1, bottom: -1 });
+scene.add(key, new THREE.HemisphereLight('#FFF8EE', '#E8D9C0', 0.9));
+const rim = new THREE.DirectionalLight('#FFFFFF', 0.8); rim.position.set(0.6, 0.5, -0.7).multiplyScalar(3); scene.add(rim);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(6, 6), new THREE.ShadowMaterial({ opacity: 0.18 }));
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);   // contact shadow
+
+const model = createNomTreModel({ castShadow: true, receiveShadow: true });
+scene.add(model);
+const box = new THREE.Box3().setFromObject(model); const size = box.getSize(new THREE.Vector3()); const center = box.getCenter(new THREE.Vector3());
+const controls = new OrbitControls(camera, renderer.domElement); controls.target.copy(center);
+
+function setView(azDeg = 0, elDeg = 5, distMul = 1.0) {
+  // fit both the vertical and the horizontal field of view so nothing (e.g. the rim) is clipped
+  const vHalf = THREE.MathUtils.degToRad(camera.fov) / 2, hHalf = Math.atan(Math.tan(vHalf) * camera.aspect);
+  const radius = 0.5 * Math.hypot(size.x, size.y, size.z) * 0.82;
+  const r = Math.max(radius / Math.sin(vHalf), radius / Math.sin(hHalf)) * distMul;
+  const az = THREE.MathUtils.degToRad(azDeg), el = THREE.MathUtils.degToRad(elDeg);
+  camera.position.set(center.x + r * Math.cos(el) * Math.sin(az), center.y + r * Math.sin(el), center.z + r * Math.cos(el) * Math.cos(az));
+  camera.lookAt(center); controls.update(); renderer.render(scene, camera);
+}
+window.__setView = setView;
+window.__stats = () => { let tris = 0, meshes = 0; model.traverse(o => { if (o.isMesh) { meshes++; const g = o.geometry; const n = (g.index ? g.index.count : g.attributes.position.count) / 3; tris += o.isInstancedMesh ? n * o.count : n; } });
+  return { meshes, tris: Math.round(tris), size: size.toArray().map(v => +v.toFixed(3)), center: center.toArray().map(v => +v.toFixed(3)) }; };
+setView(Number(q.get('az') || 0), Number(q.get('el') || 5));
+renderer.setAnimationLoop(() => renderer.render(scene, camera));
+addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+// Capture at a fixed reference-like size and POST it to the local capture server (./captures/<name>).
+// Review captures hide the ground contact shadow: it is a lighting cue, not part of the object, and it
+// otherwise leaks into the foreground mask the silhouette gates compute.
+window.__stripMaps = () => { model.traverse(o => { if (o.isMesh) { const m = o.material; for (const k of ['map', 'roughnessMap', 'normalMap', 'aoMap', 'bumpMap', 'displacementMap']) m[k] = null;
+  const ud = o.parent?.userData?.sculptComponent; m.color.set(ud?.colorMaterialRecipe ? '#D39445' : '#D39445'); m.roughness = 0.5; m.needsUpdate = true; } }); };
+window.__capture = async (name, azDeg = 0, elDeg = 5, w = 656, h = 780, bg = null, distMul = 1.0) => {
+  const W = innerWidth, H = innerHeight, oldBg = scene.background;
+  ground.visible = false;
+  if (bg) scene.background = new THREE.Color(bg);
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+  setView(azDeg, elDeg, distMul); renderer.render(scene, camera);
+  const url = renderer.domElement.toDataURL('image/png');
+  renderer.setSize(W, H); camera.aspect = W / H; camera.updateProjectionMatrix(); scene.background = oldBg; ground.visible = true; setView(azDeg, elDeg);
+  const res = await fetch('/save?name=' + encodeURIComponent(name), { method: 'POST', body: url });
+  return res.text();
+};
+window.__ready = true;
+</script></body></html>

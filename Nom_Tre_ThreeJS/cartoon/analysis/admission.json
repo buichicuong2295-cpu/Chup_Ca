@@ -1,0 +1,14 @@
+{
+  "admitted": true,
+  "reasons": [],
+  "provenance": {
+    "viewpoint": "front",
+    "sourcePath": "E:\\Chup_Ca\\Nom_Tre_ThreeJS\\ref\\nom_front.png",
+    "width": 328,
+    "height": 390,
+    "foregroundCoverage": 0.429,
+    "largestComponentFraction": 1.0,
+    "pHash": 16977073866369698434,
+    "duplicateOfHash": null
+  }
+}

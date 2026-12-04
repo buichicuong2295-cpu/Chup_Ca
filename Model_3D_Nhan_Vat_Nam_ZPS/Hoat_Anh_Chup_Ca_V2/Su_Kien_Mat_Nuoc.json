@@ -1,0 +1,51 @@
+{
+  "fps": 24,
+  "frameOrigin": 0,
+  "previewSurfaceZ": 0.047,
+  "events": [
+    {
+      "clip": "02_Loi_Nuoc",
+      "frame": 0,
+      "type": "stepRipple",
+      "socket": "Foot.R",
+      "timeSeconds": 0.0
+    },
+    {
+      "clip": "02_Loi_Nuoc",
+      "frame": 24,
+      "type": "stepRipple",
+      "socket": "Foot.L",
+      "timeSeconds": 1.0
+    },
+    {
+      "clip": "04_Up_Nom",
+      "frame": 10,
+      "type": "basketImpact",
+      "socket": "Prop_Nom",
+      "radiusMultiplier": 1.15,
+      "heightMultiplier": 1.15,
+      "timeSeconds": 0.41667
+    },
+    {
+      "clip": "05_Mo_Ca",
+      "frame": 24,
+      "type": "searchBubbles",
+      "socket": "Grip.L",
+      "timeSeconds": 1.0
+    },
+    {
+      "clip": "05_Mo_Ca",
+      "frame": 32,
+      "type": "searchBubbles",
+      "socket": "Grip.L",
+      "timeSeconds": 1.33333
+    },
+    {
+      "clip": "05_Mo_Ca",
+      "frame": 40,
+      "type": "searchBubbles",
+      "socket": "Grip.L",
+      "timeSeconds": 1.66667
+    }
+  ]
+}
