@@ -13,12 +13,16 @@ PAGES = {
 FILES = {
     f"/{ASSET}/{name}": f"{ASSET}/{name}"
     for name in [
-        "nhan-vat.js", "models/actions-manifest.json", "vendor/three.module.js", "vendor/GLTFLoader.js",
+        "nhan-vat.js", "san-ca.js", "models/actions-manifest.json", "vendor/three.module.js", "vendor/GLTFLoader.js",
         "vendor/BufferGeometryUtils.js",
         *(f"models/{character}.glb" for character in ("nam", "nu", "nu_toc_bui", "ong")),
         *(f"portraits/{character}.png" for character in ("nam", "nu", "ong")),
     ]
 }
+FILES.update({
+    f"/Ao_Lang_PSD/{image.name}": f"Ao_Lang_PSD/{image.name}"
+    for image in (ROOT / "Ao_Lang_PSD").glob("*.png")
+})
 MIMES = {
     ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
     ".png": "image/png", ".glb": "model/gltf-binary", ".json": "application/json; charset=utf-8",

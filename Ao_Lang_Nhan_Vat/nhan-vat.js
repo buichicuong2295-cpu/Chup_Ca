@@ -1,5 +1,6 @@
 import * as THREE from './vendor/three.module.js';
 import { GLTFLoader } from './vendor/GLTFLoader.js';
+import { cloneModel, createHunt } from './san-ca.js?v=tranh-ca-1';
 
 const pond = window.chupCaPond;
 const view = document.querySelector('#pond-character');
@@ -98,6 +99,12 @@ function start(manifest) {
 
   const loader = new GLTFLoader();
   const cache = new Map();
+  const manualModels = new Map();
+  const huntButton = document.querySelector('#hunt-toggle');
+  const huntScore = document.querySelector('#hunt-score');
+  const fishSize = document.querySelector('#hunt-fish-size');
+  let hunt;
+  let hunting = false;
   const position = { x: -.30, y: -1.45 };
   const destination = { ...position };
   const arrivalRadius = .018;
@@ -125,7 +132,7 @@ function start(manifest) {
     animationMenu.add(new Option(label, id, id === 'SlamTrap', id === 'SlamTrap'));
   }
 
-  function loadModel(id) {
+  function loadTemplate(id) {
     if (!cache.has(id)) {
       const file = new URL('./models/' + id + '.glb', import.meta.url);
       const promise = loader.loadAsync(file.href).catch(error => {
@@ -135,6 +142,12 @@ function start(manifest) {
       cache.set(id, promise);
     }
     return cache.get(id);
+  }
+
+  async function loadModel(id) {
+    const template = await loadTemplate(id);
+    if (!manualModels.has(id)) manualModels.set(id, cloneModel(template));
+    return manualModels.get(id);
   }
 
   async function select(id) {
@@ -203,6 +216,7 @@ function start(manifest) {
   }
 
   function setDestination(point, {preview = false, slam = false} = {}) {
+    if (hunting) return;
     if (!preview && !moveToggle.checked) return;
     const bank = pond.boundary(point.x, point.y, .65);
     const distance = Math.max(bank.distance, 0);
@@ -426,6 +440,11 @@ function start(manifest) {
     lastTime = time;
     simulationTime += dt;
     immersion.time.value = reducedMotion.matches ? 0 : (time / 1000) % 60;
+    if (hunting) {
+      hunt.update(time / 1000);
+      renderer.render(scene, camera);
+      return;
+    }
     if (actionPreview) {
       advancePreview(dt);
     } else if (current) {
@@ -527,8 +546,51 @@ function start(manifest) {
   new ResizeObserver(resize).observe(view);
   resize();
   renderer.setAnimationLoop(animate);
+
+  async function toggleHunt() {
+    huntButton.disabled = true;
+    try {
+      if (hunting) {
+        hunting = false;
+        hunt.stop();
+        root.visible = true;
+      } else {
+        if (!hunt) {
+          huntScore.textContent = 'Đang tải đội hình…';
+          const ids = ['nam', 'nu', 'ong', 'nu_toc_bui', 'nam'];
+          const models = await Promise.all(ids.map(loadTemplate));
+          hunt = createHunt({ THREE, pond, scene, ids, models, styles, setupActor, crossFade,
+            impactTime: slamImpactFrame / manifest.fps, captureRadius, trapScale, waterOffset,
+            shadow: root.children[0], score: huntScore });
+        }
+        ++previewRequest;
+        cancelPreview();
+        for (const {label} of badges) { scene.remove(label); label.material.dispose(); }
+        badges.length = 0;
+        slamOnArrival = false;
+        Object.assign(destination, position);
+        root.visible = false;
+        hunt.setFishSize(fishSize.value);
+        hunt.start(performance.now() / 1000);
+        hunting = true;
+      }
+      huntButton.closest('aside').classList.toggle('hunting', hunting);
+      huntButton.setAttribute('aria-pressed', String(hunting));
+      huntButton.textContent = hunting ? 'Dừng mô phỏng' : 'Bắt đầu 5 người săn cá';
+    } catch (error) {
+      root.visible = true;
+      console.error(error);
+      huntScore.textContent = 'Chưa tải được đội hình. Bấm để thử lại.';
+    } finally {
+      huntButton.disabled = false;
+    }
+  }
+  huntButton.addEventListener('click', toggleHunt);
+  fishSize.addEventListener('change', () => hunt?.setFishSize(fishSize.value));
   select('nam').then(() => {
-    for (const id of ['nu_toc_bui', 'ong']) loadModel(id).catch(() => {});
+    huntButton.disabled = false;
+    if (new URLSearchParams(location.search).get('test') === '5') toggleHunt();
+    else for (const id of ['nu_toc_bui', 'ong']) loadTemplate(id).catch(() => {});
   });
 }
 
