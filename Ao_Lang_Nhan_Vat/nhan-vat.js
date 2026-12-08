@@ -108,7 +108,7 @@ function start(manifest) {
   let current;
   let requested;
   let running = false;
-  let useBun = false;
+  let useBun = true;
   let speed = 0;
   let slamOnArrival = false;
   const stepPosition = new THREE.Vector3();
@@ -528,7 +528,7 @@ function start(manifest) {
   resize();
   renderer.setAnimationLoop(animate);
   select('nam').then(() => {
-    for (const id of ['nu', 'ong']) loadModel(id).catch(() => {});
+    for (const id of ['nu_toc_bui', 'ong']) loadModel(id).catch(() => {});
   });
 }
 

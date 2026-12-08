@@ -13,7 +13,7 @@ from mathutils.bvhtree import BVHTree
 
 OUT = Path(__file__).resolve().parent
 PROJECT = OUT.parent
-SOURCE = PROJECT / "Ao_Lang_Nhan_Vat" / "models" / "nu.blend"
+SOURCE = PROJECT / "Ao_Lang_Nhan_Vat" / "models" / "nam.blend"
 FILE = "Chup_Ca_Nu_Toc_Bui"
 TAU = math.tau
 rigged = []

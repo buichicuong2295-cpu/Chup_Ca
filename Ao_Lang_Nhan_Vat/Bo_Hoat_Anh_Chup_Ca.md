@@ -19,8 +19,9 @@ Bộ clip dùng chung cho Nam, Nữ và Ông già. Nữ có hai model, tóc bím
 ## Tích hợp game
 
 - Mở file `.blend` và dùng các mốc trên Timeline để xem từng clip. Tên clip trong file GLB giống cột **Clip**.
+- `models/nu` và `models/ong` dùng lưới nhân vật và rig riêng. `dung_lai_nu_va_ong.py` dựng lại hai mẫu rồi chuyển 16 clip sang rig tương ứng. Tên các node tay, chân và nơm tiếp tục dùng chung cho demo.
 - Asset dùng 24 fps. Các vòng đứng, lội và chạy lặp tại chỗ. Game điều khiển vị trí nhân vật khi di chuyển. Pha bị đá bay và nhảy có chuyển vị của thân trong phạm vi clip, với xương gốc ở nguyên vị trí.
-- Ông già khom phần lưng trên nhẹ trong `Walk` và `Run`, đồng thời ngẩng đầu nhẹ. Quỹ đạo chân và vị trí nơm tương đối với tay giữ như bản trước.
+- Ông già khom phần lưng trên nhẹ trong `Walk` và `Run`, đồng thời ngẩng đầu nhẹ. Nơm bám theo tay cầm qua xương `Prop_Nom`.
 - Sau khi úp nơm, Ông già có thể chuyển sang lội hoặc chạy sớm hơn 0,15 giây nếu đã chọn đích kế tiếp. Cả ba dùng chung mốc hồi úp tính từ lúc nơm chạm nước. Gợn lội được vẽ sau bước chân theo hướng di chuyển.
 - `models/actions-manifest.json` ghi mốc hiệu ứng theo frame tính từ đầu clip và tên xương để đặt hiệu ứng đúng chỗ. Nơm chạm ao là frame 10 của `SlamTrap`. Cá và hoa hiện theo khoảng frame trong mục `visibility`.
 - `capturePreview` đặt mức nở nơm 12% ở nhịp chạm nước và bán kính hiển thị 0,50 đơn vị ao cho cả ba nhân vật. Vòng dưới nước lấy tâm theo vành nơm. Bán kính này phục vụ demo hình ảnh.

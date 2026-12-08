@@ -127,6 +127,26 @@ def recolor(body, rgb, key):
         node.image = img
 
 
+def shift_basket_back(basket, strap, rig, rear_offset=.69):
+    """Fit the basket and both strap ends behind the free hand in Idle."""
+    bpy.context.view_layer.update()
+    center_x = rig.matrix_world.translation.x
+    hip_offset = basket.matrix_world.translation.x - center_x
+    shift = Vector((-.12 * hip_offset, rear_offset * hip_offset, 0))
+    strap_world = strap.matrix_world.copy()
+    local_shift = strap_world.to_3x3().inverted() @ shift
+    for vertex in strap.data.vertices:
+        relative_x = (strap_world @ vertex.co).x - center_x
+        # Carry the two lower ends with the basket while the shoulder stays in place.
+        t = min(1.0, max(0.0, (relative_x / hip_offset - .66) / .24))
+        vertex.co += local_shift * (t * t * (3 - 2 * t))
+    strap.data.update()
+    transform = basket.matrix_world.copy()
+    transform.translation += shift
+    basket.matrix_world = transform
+    bpy.context.view_layer.update()
+
+
 def basket_model(rig):
     with bpy.data.libraries.load(str(PROPS), link=False) as (source, dest):
         choice = next((name for name in source.objects if name.startswith("Gio tre - than dan")), None)
@@ -152,7 +172,8 @@ def basket_model(rig):
     path = [(.205, -.031, .447), (.149, -.090, .458), (.091, -.107, .476), (.003, -.110, .521),
             (-.085, -.081, .577), (-.106, -.015, .614), (-.103, .051, .606), (-.074, .094, .571),
             (.013, .113, .526), (.104, .106, .474), (.189, .086, .456), (.219, .072, .448)]
-    attach(tube("Dây đeo giỏ", path, [.009] * len(path), cane), rig, "Body")
+    strap = attach(tube("Dây đeo giỏ", path, [.009] * len(path), cane), rig, "Body")
+    shift_basket_back(obj, strap, rig)
 
 
 def action_props(rig, left_offset=(0,0,0)):
@@ -594,8 +615,18 @@ if __name__ == "__main__":
     staging = os.environ.get("CHUP_CA_ASSET_OUT")
     output = Path(staging) if staging else OUT / "models"
     output.mkdir(exist_ok=True)
-    for identifier in requested:
-        build(identifier, *VARIANTS[identifier], output, refresh_renders=not staging)
+    if "nam" in requested:
+        build("nam", *VARIANTS["nam"], output, refresh_renders=not staging)
+    rebuilt = [identifier for identifier in requested if identifier != "nam"]
+    if rebuilt:
+        from gan_mesh_zps import bind_character
+        for key in rebuilt:
+            source = ROOT / "Model_3D_Nu_Ong_ZPS" / key
+            if key == "ong":
+                mesh = ROOT / "Model_3D_Ong_Cu_Tu_Tranh_ZPS/Ong_Cu_12k.glb"
+            else:
+                mesh, = source.glob("*-f12000.glb")
+            bind_character(key, mesh, source / "rig_nguon.blend", output, None if staging else OUT / "portraits", worn_hat=key=="ong")
     manifest = {
         "fps": 24, "labels": LABELS, "frames": EVENTS,
         "capturePreview": {"radius": 0.50, "trapScale": 1.12},
