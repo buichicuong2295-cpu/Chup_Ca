@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xem 360° · Nhân vật Chụp Cá</title>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
+<style>
+  :root { --bg:#16201d; --panel:#1f2c28; --line:#33453f; --ink:#eef0e6; --mute:#9fb0a6; --accent:#e8c778; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--ink); font:14px/1.4 system-ui, "Segoe UI", sans-serif; }
+  body { display:flex; flex-direction:column; }
+  header { padding:14px 20px 10px; display:flex; flex-wrap:wrap; gap:10px 24px; align-items:baseline; }
+  h1 { margin:0; font-size:18px; letter-spacing:.2px; }
+  header p { margin:0; color:var(--mute); }
+  .bar { display:flex; flex-wrap:wrap; gap:8px 18px; padding:0 20px 12px; align-items:center; }
+  .group { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+  .group > span { color:var(--mute); font-size:12px; margin-right:2px; }
+  button, select { background:var(--panel); color:var(--ink); border:1px solid var(--line); border-radius:8px; padding:6px 11px; font:inherit; cursor:pointer; }
+  button:hover, select:hover { border-color:var(--accent); }
+  button[aria-pressed="true"] { background:var(--accent); color:#1a1a12; border-color:var(--accent); font-weight:600; }
+  input[type=range] { accent-color:var(--accent); width:120px; }
+  main { flex:1; min-height:0; display:grid; gap:10px; padding:0 20px 16px; }
+  main.two { grid-template-columns:1fr 1fr; }
+  main.one { grid-template-columns:1fr; }
+  .cell { position:relative; background:radial-gradient(circle at 50% 35%, #2d3f39, #1a2622 70%); border:1px solid var(--line); border-radius:12px; overflow:hidden; min-height:340px; }
+  .cell h2 { position:absolute; z-index:2; top:10px; left:14px; margin:0; font-size:13px; font-weight:600; padding:3px 10px; border-radius:20px; background:rgba(0,0,0,.45); }
+  .cell h2.new { background:var(--accent); color:#1a1a12; }
+  model-viewer { width:100%; height:100%; --poster-color:transparent; }
+  .hint { position:absolute; z-index:2; bottom:8px; left:14px; right:14px; color:var(--mute); font-size:12px; display:flex; justify-content:space-between; pointer-events:none; }
+  .load { position:absolute; inset:0; display:grid; place-items:center; color:var(--mute); z-index:1; pointer-events:none; }
+  .load.done { display:none; }
+  @media (max-width: 760px) { main.two { grid-template-columns:1fr; grid-auto-rows:46vh; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Xem 360° · Nhân vật Chụp Cá</h1>
+  <p>Kéo chuột để xoay, lăn chuột hoặc vuốt hai ngón để phóng to. Hai khung dùng chung góc nhìn.</p>
+</header>
+<div class="bar">
+  <div class="group" id="chars"><span>Nhân vật</span></div>
+  <div class="group" id="modes"><span>Hiển thị</span></div>
+  <div class="group" id="views"><span>Góc nhìn</span></div>
+  <div class="group"><span>Phóng to</span><input id="zoom" type="range" min="0.35" max="1.6" step="0.01" value="1" aria-label="Phóng to"></div>
+  <div class="group"><button id="spin" aria-pressed="true">Tự xoay 360°</button></div>
+  <div class="group"><span>Hoạt ảnh</span><select id="anim"></select></div>
+</div>
+<main id="stage" class="two"></main>
+
+<script type="module">
+const CHARS = [["nam","Nam"],["nutb","Nữ (tóc búi, mới)"],["ong","Ông già"],["nucu","Nữ cũ (tóc đuôi)"]];
+const MODES = [["both","So sánh gốc và mới"],["new","Chỉ bản mới"],["old","Chỉ bản gốc"]];
+const VIEWS = [["front","Trước",0,76],["right","Phải",90,76],["back","Sau",180,76],["left","Trái",270,76],["top","Trên",0,15],["face","Mặt",0,80],["hand","Tay và nơm",-35,78]];
+const ANIMS = [["","Dáng đầu clip (tĩnh)"],["Idle","Đứng"],["Walk","Lội"],["Run","Chạy nhanh"],["RaiseTrap","Giơ nơm"],["UpNom","Úp nơm"],["SearchFish","Mò cá"],["LiftFish","Nhấc cá"],["Jump","Nhảy"],["Like","Thả like"],["Kiss","Hôn gió"],["HighFive","Đập tay"]];
+const state = { ch:"nutb", mode:"both", view:"front", zoom:1, spin:true, anim:"Idle" };
+try { Object.assign(state, JSON.parse(localStorage.getItem("xem360b") || "{}")); } catch {}
+const $ = s => document.querySelector(s);
+let viewers = [], syncing = false;
+
+function btn(parent, items, key, label = i => i[1]) {
+  items.forEach(it => { const b = document.createElement("button"); b.textContent = label(it); b.dataset.k = it[0]; b.onclick = () => { state[key] = it[0]; save(); render(); }; parent.append(b); });
+}
+btn($("#chars"), CHARS, "ch"); btn($("#modes"), MODES, "mode"); btn($("#views"), VIEWS, "view");
+ANIMS.forEach(([v, t]) => { const o = document.createElement("option"); o.value = v; o.textContent = t; $("#anim").append(o); });
+$("#anim").onchange = e => { state.anim = e.target.value; save(); applyAnim(); };
+$("#zoom").oninput = e => { state.zoom = +e.target.value; save(); applyCamera(false); };
+$("#spin").onclick = () => { state.spin = !state.spin; save(); applySpin(); };
+function save() { try { localStorage.setItem("xem360b", JSON.stringify(state)); } catch {} }
+
+function cell(src, title, isNew) {
+  const d = document.createElement("div"); d.className = "cell";
+  d.innerHTML = `<h2 class="${isNew ? "new" : ""}">${title}</h2><div class="load">Đang tải mô hình…</div>`;
+  const m = document.createElement("model-viewer");
+  m.setAttribute("src", src); m.setAttribute("camera-controls", ""); m.setAttribute("touch-action", "pan-y");
+  m.setAttribute("environment-image", "neutral"); m.setAttribute("shadow-intensity", "0.9"); m.setAttribute("shadow-softness", "1");
+  m.setAttribute("exposure", "1.1"); m.setAttribute("interaction-prompt", "none"); m.setAttribute("alt", title);
+  m.setAttribute("min-camera-orbit", "auto 5deg 0.25m"); m.setAttribute("max-camera-orbit", "auto 175deg 4m");
+  m.addEventListener("load", () => { d.querySelector(".load").classList.add("done"); m._ready = true; applyAnim(); applyCamera(true); });
+  m.addEventListener("error", () => { d.querySelector(".load").textContent = "Không tải được mô hình."; });
+  m.addEventListener("camera-change", e => {
+    if (syncing || e.detail.source !== "user-interaction") return;
+    syncing = true; const o = m.getCameraOrbit(), t = m.getCameraTarget();
+    viewers.forEach(v => { if (v !== m && v._ready) { v.cameraOrbit = `${o.theta}rad ${o.phi}rad ${o.radius}m`; v.cameraTarget = `${t.x}m ${t.y}m ${t.z}m`; } });
+    syncing = false;
+  });
+  d.append(m); const h = document.createElement("div"); h.className = "hint"; h.innerHTML = "<span>Kéo để xoay</span><span>Lăn chuột để zoom</span>"; d.append(h);
+  viewers.push(m); return d;
+}
+
+function render() {
+  const stage = $("#stage"); stage.innerHTML = ""; viewers = [];
+  stage.className = state.mode === "both" ? "two" : "one";
+  const [, name] = CHARS.find(c => c[0] === state.ch);
+  if (state.mode !== "new") stage.append(cell(`models/${state.ch}_goc.glb`, `${name} · bản gốc`, false));
+  if (state.mode !== "old") stage.append(cell(`models/${state.ch}_moi.glb`, `${name} · bản mới (UV, texture, dây đeo)`, true));
+  for (const [k, id] of [["ch","#chars"],["mode","#modes"],["view","#views"]]) document.querySelectorAll(id + " button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.k === state[k])));
+  $("#anim").value = state.anim; $("#zoom").value = state.zoom; $("#spin").setAttribute("aria-pressed", String(state.spin));
+  applySpin();
+}
+
+function applyAnim() {
+  viewers.forEach(m => {
+    if (!m._ready) return;
+    const want = state.anim, list = m.availableAnimations || [];
+    const hit = want ? list.find(n => n === want || n.endsWith("_" + want) || (want === "UpNom" && n.startsWith("Úp"))) : null;
+    if (hit) { m.animationName = hit; m.play({ repetitions: Infinity }); }
+    else { m.pause(); m.currentTime = 0; }
+  });
+}
+function applySpin() { viewers.forEach(m => { if (state.spin) m.setAttribute("auto-rotate", ""); else m.removeAttribute("auto-rotate"); m.setAttribute("auto-rotate-delay", "0"); m.setAttribute("rotation-per-second", "30deg"); }); }
+
+function applyCamera(first) {
+  const [, , theta, phi] = VIEWS.find(v => v[0] === state.view);
+  viewers.forEach(m => {
+    if (!m._ready) return;
+    const dim = m.getDimensions(), ctr = m.getBoundingBoxCenter();
+    const h = dim.y, base = Math.max(h, dim.x, dim.z) * 2.5;
+    let ty = ctr.y, tx = ctr.x, tz = ctr.z, r = base * state.zoom, fov = "30deg";
+    if (state.view === "face") { ty = ctr.y + h * 0.27; r = h * 1.0 * state.zoom; fov = "26deg"; }
+    if (state.view === "hand") { ty = ctr.y - h * 0.05; tx = ctr.x - dim.x * 0.12; r = h * 0.9 * state.zoom; }
+    m.fieldOfView = fov; m.cameraTarget = `${tx}m ${ty}m ${tz}m`; m.cameraOrbit = `${theta}deg ${phi}deg ${r}m`; m.jumpCameraToGoal();
+  });
+}
+const _render = render; render = function () { _render(); }; // keep a handle so view buttons recentre the camera
+document.querySelectorAll("#views button").forEach(b => b.addEventListener("click", () => { state.spin = false; save(); setTimeout(() => { applySpin(); $("#spin").setAttribute("aria-pressed", "false"); applyCamera(false); }, 30); }));
+render();
+</script>
+</body>
+</html>
