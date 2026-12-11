@@ -76,6 +76,7 @@
   #pond-character { z-index: 6; pointer-events: none; }
   [data-plane="light"] { z-index: 7; }
   #air-effects { z-index: 8; }
+  .stage .game-ui { z-index: 9; }
   .character-picker { margin: 0 0 15px; }
   .character-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
   .character-card { min-width: 0; background: #273c36; color: #f5edcd; border: 1px solid #50685b; border-radius: 10px; padding: 3px 4px 7px; cursor: pointer; text-align: center; font-size: .78rem; }
@@ -98,23 +99,24 @@
   .animation-controls button { border: 1px solid #d0bf89; border-radius: 8px; padding: 6px 9px; background: #dac798; color: #213029; font-size: .84rem; font-weight: 650; }
   .animation-controls button:disabled { opacity: .5; }
   #animation-status { display: block; color: #bfcdb9; font-size: .77rem; min-height: 1em; margin-top: 6px; }
-  /* Each stem bends around its painted foot. The blade follows the tip horizontally.
-     --lift is the foot-to-tip height expressed as a percentage of the sprite width. */
-  [data-plant="la_cao_phai"] { --lean: 8deg; --cycle: 6.9s; --phase: -2.5s; }
-  [data-plant="la_tran_mep_tren"] { --lean: 7.5deg; --cycle: 7.5s; --phase: -1.4s; }
-  [data-plant="la_nho_giua"] { --lean: 9deg; --cycle: 6.1s; --phase: -0.8s; }
-  [data-plant="la_cao_trai"] { --lean: 8.5deg; --cycle: 7.3s; --phase: -1.8s; }
-  [data-plant="la_xien_trai"] { --lean: 7.5deg; --cycle: 7.7s; --phase: -2.2s; }
-  [data-plant="la_lon_giua"] { --lean: 8deg; --cycle: 6.8s; --phase: -1.2s; }
-  [data-plant="cum_la_chung_goc"] { --lean: 10deg; --cycle: 6.6s; --phase: -2.8s; }
-  [data-plant="la_lon_trai"] { --lean: 8.5deg; --cycle: 7.2s; --phase: -2.6s; }
+  /* The shoreline edge stays fixed as the exposed tip of each leaf sways. */
+  .bank-lotus {
+    transform-origin: var(--bank) center;
+    animation: bank-lotus-sway calc(var(--cycle) / 2) ease-in-out var(--phase) infinite alternate;
+  }
+  @keyframes bank-lotus-sway {
+    from { transform: skewY(calc(-1 * var(--sway))) scaleX(.98); }
+    to { transform: skewY(var(--sway)) scaleX(1.02); }
+  }
   [data-plant="la_ben_hoa"] { --lean: 8deg; --cycle: 7.4s; --phase: -1.8s; }
   [data-plant="la_nho_bo_trai"] { --lean: 9deg; --cycle: 6.5s; --phase: -2.1s; }
-  .rooted-lotus {
+  .rooted-lotus:is([data-plant="la_ben_hoa"], [data-plant="la_nho_bo_trai"]) {
     animation: lotus-stem-sway var(--cycle) ease-in-out var(--phase) infinite;
   }
-  .lotus-blade {
+  .rooted-lotus.lotus-blade {
     --travel: calc(var(--lift) * tan(var(--lean)));
+  }
+  .lotus-blade:is([data-plant="la_ben_hoa"], [data-plant="la_nho_bo_trai"]) {
     animation-name: lotus-blade-sway;
   }
   @keyframes lotus-stem-sway {
@@ -126,7 +128,7 @@
     50% { transform: translateX(var(--travel)); }
   }
   @media (prefers-reduced-motion: reduce) {
-    .rooted-lotus { animation: none; }
+    .stage :is(.rooted-lotus, .bank-lotus) { animation: none; }
   }
   #engine-state { display: block; margin: -4px 0 16px; color: #aebfaf; font-size: .81rem; }
   .hunt-controls { margin-bottom: 16px; }
@@ -134,7 +136,8 @@
   .fish-size { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
   .fish-size select { padding: 5px 8px; font: inherit; color: inherit; background: #273b34; border: 1px solid #536a5e; border-radius: 8px; }
   #hunt-score { display: block; margin-top: 8px; font-variant-numeric: tabular-nums; }
-  aside.hunting > :is(fieldset:not(.hunt-controls), details, #gesture) { display: none; }
+  aside.hunting > :is(fieldset:not(.hunt-controls, .character-picker), details, #gesture),
+  aside.hunting .movement-controls > :not(#character-bun) { display: none; }
   @media (min-width: 761px) and (max-height: 1080px) {
     .layout { grid-template-columns: minmax(0, min(540px, calc((100dvh - 142px) * .58404))) minmax(260px, 335px); }
   }
@@ -171,7 +174,8 @@
       <img class="visual psd-art" alt="" data-lotus="16534" data-pivot="155.000,478.000,0.1000" data-size="16,16" style="left:21.3662791%;top:40.0679117%;width:2.3255814%;height:1.3582343%;transform-origin:50.000000% 37.500000%" src="./Ao_Lang_PSD/canh_sen_16534.png">
       <img class="visual psd-art" alt="" data-lotus="16510" data-pivot="590.000,255.000,0.1000" data-size="16,16" style="left:84.5930233%;top:21.1375212%;width:2.3255814%;height:1.3582343%;transform-origin:50.000000% 37.500000%" src="./Ao_Lang_PSD/canh_sen_16510.png">
       </div>
-      <img class="visual psd-art" alt="" data-plane="foreground" style="left:0.0000000%;top:28.0984720%;width:100.0000000%;height:71.9015280%" src="./Ao_Lang_PSD/sen_gan.png">
+      <img class="visual psd-art" alt="" data-plane="foreground" style="left:0.0000000%;top:28.0984720%;width:100.0000000%;height:71.9015280%" src="./Ao_Lang_PSD/sen_gan_tach_la_bo.png">
+      <img class="visual psd-art bank-lotus" alt="" data-plane="foreground" style="left:87.6453488%;top:66.8081494%;width:12.3546512%;height:24.2784380%;--bank:right;--sway:2.5deg;--cycle:8.6s;--phase:-2.4s" src="./Ao_Lang_PSD/la_sen_bo_phai_duoi.png">
       <img class="visual psd-art" alt="" data-plane="foreground" data-psd-group="la_sen_xa_xa" style="left:0.0000000%;top:0.0000000%;width:100.0000000%;height:56.1120543%" src="./Ao_Lang_PSD/sen_xa.png?v=thu-tu-cuong-1">
       <img class="visual psd-art rooted-lotus" alt="" data-plant="la_cao_phai" data-plane="foreground" style="left:66.5697674%;top:6.9609508%;width:17.1511628%;height:7.5551783%;transform-origin:53.389831% 98.876404%" src="./Ao_Lang_PSD/cuong_la_cao_phai.png?v=thu-tu-cuong-1">
       <img class="visual psd-art rooted-lotus" alt="" data-plant="la_tran_mep_tren" data-plane="foreground" style="left:21.9476744%;top:-2.3769100%;width:17.0058140%;height:6.6213922%;transform-origin:39.316239% 98.717949%" src="./Ao_Lang_PSD/cuong_la_tran_mep_tren.png?v=thu-tu-cuong-1">
@@ -197,14 +201,19 @@
       <img class="visual psd-art" alt="" data-plane="foreground" style="left:0.0000000%;top:25.4668930%;width:100.0000000%;height:74.5331070%" src="./Ao_Lang_PSD/sen_tien_canh.png?v=thu-tu-cuong-1">
       <img class="visual psd-art rooted-lotus" alt="" data-plant="la_ben_hoa" data-plane="foreground" style="left:3.1976744%;top:34.4651952%;width:9.7383721%;height:5.2631579%;transform-origin:50.746269% 98.387097%" src="./Ao_Lang_PSD/cuong_la_ben_hoa.png?v=thu-tu-cuong-1">
       <img class="visual psd-art rooted-lotus" alt="" data-plant="la_nho_bo_trai" data-plane="foreground" style="left:1.7441860%;top:39.1341256%;width:5.8139535%;height:4.0747029%;transform-origin:22.500000% 97.916667%" src="./Ao_Lang_PSD/cuong_la_nho_bo_trai.png?v=thu-tu-cuong-1">
-      <img class="visual psd-art" alt="" data-plane="foreground" style="left:0.0000000%;top:22.7504244%;width:8.8662791%;height:12.1392190%" src="./Ao_Lang_PSD/sen_tien_canh_la_tinh_1.png?v=thu-tu-cuong-1">
+      <img class="visual psd-art bank-lotus" alt="" data-plane="foreground" style="left:0.0000000%;top:22.7504244%;width:8.8662791%;height:12.1392190%;--bank:left;--sway:3.6deg;--cycle:7.1s;--phase:-1.6s" src="./Ao_Lang_PSD/sen_tien_canh_la_tinh_1.png?v=thu-tu-cuong-1">
       <img class="visual psd-art rooted-lotus lotus-blade" alt="" data-plant="la_ben_hoa" data-plane="foreground" style="--lift:52.23881%;left:3.1976744%;top:34.4651952%;width:9.7383721%;height:5.2631579%;transform-origin:50.746269% 98.387097%" src="./Ao_Lang_PSD/tan_la_ben_hoa.png">
       <img class="visual psd-art rooted-lotus lotus-blade" alt="" data-plant="la_nho_bo_trai" data-plane="foreground" style="--lift:85.00000%;left:1.7441860%;top:39.1341256%;width:5.8139535%;height:4.0747029%;transform-origin:22.500000% 97.916667%" src="./Ao_Lang_PSD/tan_la_nho_bo_trai.png">
-      <img class="visual psd-art" alt="" data-plane="foreground" style="left:0.0000000%;top:25.3820034%;width:100.0000000%;height:74.6179966%" src="./Ao_Lang_PSD/sen_tien_canh_la_tinh_2.png?v=thu-tu-cuong-1">
+      <img class="visual psd-art" alt="" data-plane="foreground" style="left:0.0000000%;top:25.3820034%;width:100.0000000%;height:74.6179966%" src="./Ao_Lang_PSD/sen_tien_canh_la_tinh_2_tach_la_bo.png">
+      <img class="visual psd-art bank-lotus" alt="" data-plane="foreground" style="left:92.4418605%;top:25.3820034%;width:7.5581395%;height:9.0831919%;--bank:right;--sway:3.4deg;--cycle:6.7s;--phase:-4.1s" src="./Ao_Lang_PSD/la_sen_bo_phai_tren.png">
+      <img class="visual psd-art bank-lotus" alt="" data-plane="foreground" style="left:90.1162791%;top:35.7385399%;width:9.8837209%;height:12.5636672%;--bank:right;--sway:3.1deg;--cycle:7.4s;--phase:-0.8s" src="./Ao_Lang_PSD/la_sen_bo_phai_giua.png">
+      <img class="visual psd-art bank-lotus" alt="" data-plane="foreground" style="left:94.9127907%;top:53.6502547%;width:5.0872093%;height:8.0645161%;--bank:right;--sway:3.6deg;--cycle:6.3s;--phase:-3.0s" src="./Ao_Lang_PSD/la_sen_bo_phai_nho.png">
+      <img class="visual psd-art bank-lotus" alt="" data-plane="foreground" style="left:0.0000000%;top:64.6010187%;width:10.1744186%;height:12.5636672%;--bank:left;--sway:3.3deg;--cycle:8.0s;--phase:-4.4s" src="./Ao_Lang_PSD/la_sen_bo_trai_duoi.png">
       <img class="visual psd-art" alt="" data-plane="foreground" style="left:1.0174419%;top:14.7707980%;width:87.0639535%;height:78.6078098%;mix-blend-mode:multiply" src="./Ao_Lang_PSD/bong_hoa.png">
       <img class="visual psd-art" alt="" data-plane="foreground" style="left:1.0174419%;top:14.1765705%;width:87.2093023%;height:78.3531409%" src="./Ao_Lang_PSD/hoa_bo_ao.png">
       <canvas class="visual" id="pond-character" aria-hidden="true"></canvas>
       <canvas class="visual" id="air-effects" aria-hidden="true"></canvas>
+      <img class="visual game-ui" alt="" src="./Ao_Lang_PSD/ui_chup_ca.png">
     </div>
     <aside>
       <span id="engine-state" aria-live="polite">Đang tải mặt nước 3D…</span>
@@ -823,5 +832,5 @@ const meshData = {"positions":"ZmY2wAAAAAAAAMBAMzMnwAAAAAAAAMBAAAAYwAAAAAAAAMBAz
     step: (point, running, direction) => fire(running ? 'run' : 'wade', point, direction),
   });
 </script>
-<script type="module" src="./Ao_Lang_Nhan_Vat/nhan-vat.js?v=tranh-ca-1"></script>
+<script type="module" src="./Ao_Lang_Nhan_Vat/nhan-vat.js?v=khoi-phuc-ca-3d"></script>
 </html>

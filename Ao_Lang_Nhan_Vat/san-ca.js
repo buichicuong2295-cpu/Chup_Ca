@@ -19,29 +19,35 @@ const largeFishTime = smallFishTime + 1.5;
 const spawnInterval = .32;
 const fishLength = .51;
 const largestFish = 2.4;
+const playerNames = ['Bat Ca Hai Tay', 'Hai Tac La Cuop Bien', 'Chu Cuoi', 'Sat Thu Nom', 'Nong Dan Viet'];
 
-function hunterNumber(THREE, index) {
+function hunterNameplate(THREE, name, isPlayer) {
   const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = 64;
   const ctx = canvas.getContext('2d');
-  ctx.fillStyle = '#163d37';
+  const font = '600 38px system-ui';
+  ctx.font = font;
+  canvas.width = Math.ceil(ctx.measureText(name).width) + 42;
+  canvas.height = 64;
+  const gold = '#ffeb30';
+  ctx.fillStyle = 'rgba(11, 66, 45, .8)';
   ctx.beginPath();
-  ctx.arc(32, 32, 28, 0, Math.PI * 2);
+  ctx.roundRect(2, 3, canvas.width - 4, canvas.height - 6, 20);
   ctx.fill();
-  ctx.strokeStyle = '#fff1cb';
-  ctx.lineWidth = 3;
+  ctx.strokeStyle = isPlayer ? gold : 'rgba(235, 248, 236, .42)';
+  ctx.lineWidth = isPlayer ? 4 : 2;
   ctx.stroke();
-  ctx.fillStyle = '#fff6dd';
-  ctx.font = 'bold 40px system-ui';
+  ctx.fillStyle = isPlayer ? gold : '#f4faf2';
+  ctx.font = font;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(String(index + 1), 32, 33);
+  ctx.fillText(name, canvas.width / 2, 33);
   const map = new THREE.CanvasTexture(canvas);
   map.colorSpace = THREE.SRGBColorSpace;
   const badge = new THREE.Sprite(new THREE.SpriteMaterial({map, depthTest:false, depthWrite:false, toneMapped:false}));
-  badge.scale.setScalar(.43);
+  const height = .344;
+  badge.scale.set(height * canvas.width / canvas.height, height, 1);
   badge.position.set(0, 1.9, -.18);
-  badge.renderOrder = 10;
+  badge.renderOrder = isPlayer ? 11 : 10;
   return badge;
 }
 
@@ -50,6 +56,7 @@ export function createHunt({ THREE, pond, scene, ids, models, styles, setupActor
   const group = new THREE.Group();
   group.visible = false;
   const mouth = new THREE.Vector3();
+  const nameplates = playerNames.map((name, index) => hunterNameplate(THREE, name, index === 0));
   const stations = [[-2.05,3.55],[2.05,3.55],[0,0],[-2.05,-3.55],[2.05,-3.55]];
   const hunters = ids.map((id, index) => {
     const actor = setupActor(id, cloneModel(models[index]));
@@ -57,7 +64,7 @@ export function createHunt({ THREE, pond, scene, ids, models, styles, setupActor
     const figure = new THREE.Group();
     figure.scale.setScalar(1.65);
     figure.add(actor.object);
-    pivot.add(shadow.clone(), figure, hunterNumber(THREE, index));
+    pivot.add(shadow.clone(), figure, nameplates[index]);
     group.add(pivot);
     // Measure where this particular model places its basket at the contact frame.
     actor.mixer.stopAllAction();
@@ -70,7 +77,7 @@ export function createHunt({ THREE, pond, scene, ids, models, styles, setupActor
     actor.mixer.stopAllAction();
     actor.trap.object.scale.copy(actor.trap.restScale);
     const [x, y] = stations[index];
-    return { actor, pivot, figure, reach, basketAngle, home:new THREE.Vector3(x,0,-y),
+    return { actor, pivot, figure, reach, basketAngle, playerIndex:index, home:new THREE.Vector3(x,0,-y),
       target:null, impacted:false, nextStep:0 };
   });
 
@@ -110,7 +117,7 @@ export function createHunt({ THREE, pond, scene, ids, models, styles, setupActor
     if (shown === revision) return;
     shown = revision;
     const live = fishPool.filter(f => f.alive).length;
-    const race = contest ? ' · Tranh cá lớn: ' + [...racers].map(h => hunters.indexOf(h) + 1).join(', ') : '';
+    const race = contest ? ' · Tranh cá lớn: ' + [...racers].map(h => playerNames[h.playerIndex]).join(', ') : '';
     score.textContent = hunters.length + ' người đang săn · Cá đang nổi: ' + live + ' · Bắt được: ' + caught + ' · Đã lặn: ' + escaped + race;
   }
   function endContest(time) {
@@ -293,6 +300,17 @@ export function createHunt({ THREE, pond, scene, ids, models, styles, setupActor
     }
   }
   return {
+    selectPlayer(id) {
+      const index = hunters.findIndex(hunter => hunter.actor.id === id);
+      if (index < 0) return null;
+      for (const [seat, hunter] of hunters.entries()) {
+        // The first identity follows the chosen model, including when two seats use Nam.
+        hunter.playerIndex = seat === index ? 0 : seat === 0 ? index : seat;
+        hunter.pivot.add(nameplates[hunter.playerIndex]);
+      }
+      revision++;
+      return {object: hunters[index].actor.object, name: playerNames[0]};
+    },
     setFishSize(mode) {
       sizeMode = mode;
       for (const fish of fishPool) if (fish.alive) applySize(fish);

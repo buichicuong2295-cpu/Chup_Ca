@@ -1,6 +1,6 @@
 import * as THREE from './vendor/three.module.js';
 import { GLTFLoader } from './vendor/GLTFLoader.js';
-import { cloneModel, createHunt } from './san-ca.js?v=tranh-ca-1';
+import { cloneModel, createHunt } from './san-ca.js?v=khoi-phuc-ca-3d';
 
 const pond = window.chupCaPond;
 const view = document.querySelector('#pond-character');
@@ -31,6 +31,8 @@ const waterEvents = {
 };
 const badgeEvents = { heart: '♥', highFive: '✦', like: '👍', dizzyStars: '★' };
 const characterType = id => id === 'nu_toc_bui' ? 'nu' : id;
+const playerFocusLayer = 1;
+const pondDepthScale = 1.3;
 
 function getTrap(lookup) {
   const object = lookup('Nom_Tre') ?? lookup('Nom_Tre.001');
@@ -87,6 +89,9 @@ function start(manifest) {
   const sun = new THREE.DirectionalLight(0xffebc5, 2.2);
   sun.position.set(-3, 8, 5);
   scene.add(sky, sun);
+  sky.layers.enable(playerFocusLayer);
+  sun.layers.enable(playerFocusLayer);
+  const playerFocus = createPlayerFocus(renderer);
   const root = new THREE.Group();
   const character = new THREE.Group();
   character.rotation.y = -.38;
@@ -95,7 +100,7 @@ function start(manifest) {
   scene.add(root);
   const immersion = createImmersionMaterials();
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const waterOffset = (x, y) => -.090 - .088 * pond.depthAt(x, y);
+  const waterOffset = (x, y) => -pondDepthScale * (.090 + .088 * pond.depthAt(x, y));
 
   const loader = new GLTFLoader();
   const cache = new Map();
@@ -113,6 +118,7 @@ function start(manifest) {
   const fullSlamFrames = 23;
   const sharedSlamRecovery = (fullSlamFrames - slamImpactFrame) / manifest.fps;
   let current;
+  let focusedObject;
   let requested;
   let running = false;
   let useBun = true;
@@ -150,6 +156,23 @@ function start(manifest) {
     return manualModels.get(id);
   }
 
+  function showSelectedCharacter() {
+    if (!current) return;
+    const { id, object } = current;
+    const player = hunting ? hunt.selectPlayer(id) : null;
+    const nextFocus = player?.object ?? object;
+    if (focusedObject !== nextFocus) {
+      focusedObject?.traverse(part => part.layers.disable(playerFocusLayer));
+      nextFocus.traverse(part => {
+        if (part.isMesh) part.layers.enable(playerFocusLayer);
+      });
+      focusedObject = nextFocus;
+    }
+    const name = styles[id].name;
+    status.textContent = player ? 'Bạn · ' + player.name + ' · ' + name
+      : id === 'ong' ? 'Ông già đi tiếp sớm 0,15 giây sau khi úp nơm.' : name + ' đã vào ao.';
+  }
+
   async function select(id) {
     if (requested === id) return;
     requested = id;
@@ -177,7 +200,7 @@ function start(manifest) {
       animationStatus.textContent = '';
       view.dataset.character = id;
       view.dataset.motion = 'Idle';
-      status.textContent = id === 'ong' ? 'Ông già đi tiếp sớm 0,15 giây sau khi úp nơm.' : name + ' đã vào ao.';
+      showSelectedCharacter();
     } catch (error) {
       if (requested !== id) return;
       requested = undefined;
@@ -442,7 +465,7 @@ function start(manifest) {
     immersion.time.value = reducedMotion.matches ? 0 : (time / 1000) % 60;
     if (hunting) {
       hunt.update(time / 1000);
-      renderer.render(scene, camera);
+      playerFocus.render(scene, camera);
       return;
     }
     if (actionPreview) {
@@ -501,6 +524,10 @@ function start(manifest) {
       }
     }
     updateBadges(dt);
+    if (current) {
+      playerFocus.render(scene, camera);
+      return;
+    }
     renderer.render(scene, camera);
   }
 
@@ -542,7 +569,12 @@ function start(manifest) {
     const id = choice.dataset.characterChoice;
     select(id === 'nu' && useBun ? 'nu_toc_bui' : id);
   });
-  const resize = () => renderer.setSize(Math.max(1, view.clientWidth), Math.max(1, view.clientHeight), false);
+  const resize = () => {
+    const width = Math.max(1, view.clientWidth);
+    const height = Math.max(1, view.clientHeight);
+    renderer.setSize(width, height, false);
+    playerFocus.resize(width, height);
+  };
   new ResizeObserver(resize).observe(view);
   resize();
   renderer.setAnimationLoop(animate);
@@ -577,6 +609,7 @@ function start(manifest) {
       huntButton.closest('aside').classList.toggle('hunting', hunting);
       huntButton.setAttribute('aria-pressed', String(hunting));
       huntButton.textContent = hunting ? 'Dừng mô phỏng' : 'Bắt đầu 5 người săn cá';
+      showSelectedCharacter();
     } catch (error) {
       root.visible = true;
       console.error(error);
@@ -592,6 +625,81 @@ function start(manifest) {
     if (new URLSearchParams(location.search).get('test') === '5') toggleHunt();
     else for (const id of ['nu_toc_bui', 'ong']) loadTemplate(id).catch(() => {});
   });
+}
+
+function createPlayerFocus(renderer) {
+  const mask = new THREE.WebGLRenderTarget(1, 1);
+  const pixel = new THREE.Vector2(1, 1);
+  const overlay = new THREE.Scene();
+  const screen = new THREE.Camera();
+  const material = new THREE.ShaderMaterial({
+    uniforms: {
+      playerMask: { value: mask.texture },
+      pixelSize: { value: pixel },
+      focusColor: { value: new THREE.Color('#ffeb30') },
+    },
+    transparent: true,
+    depthTest: false,
+    depthWrite: false,
+    toneMapped: false,
+    vertexShader: `
+      varying vec2 screenUv;
+      void main() {
+        screenUv = uv;
+        gl_Position = vec4(position.xy, 0.0, 1.0);
+      }
+    `,
+    fragmentShader: `
+      uniform sampler2D playerMask;
+      uniform vec2 pixelSize;
+      uniform vec3 focusColor;
+      varying vec2 screenUv;
+
+      float playerAlpha(vec2 uv) {
+        vec2 edge = step(vec2(0.0), uv) * step(uv, vec2(1.0));
+        return texture2D(playerMask, uv).a * edge.x * edge.y;
+      }
+
+      void main() {
+        float center = playerAlpha(screenUv);
+        float rim = 0.0;
+        float glow = 0.0;
+        for (int i = 0; i < 8; i++) {
+          float angle = float(i) * 0.7853982;
+          vec2 ray = vec2(cos(angle), sin(angle)) * pixelSize;
+          rim = max(rim, playerAlpha(screenUv + ray * 3.92));
+          glow += playerAlpha(screenUv + ray * 4.0) * 0.13;
+          glow += playerAlpha(screenUv + ray * 7.0) * 0.032;
+        }
+        float alpha = (rim * 0.95 + glow * 0.88) * (1.0 - center);
+        gl_FragColor = vec4(focusColor, min(alpha, 0.95));
+        #include <colorspace_fragment>
+      }
+    `,
+  });
+  const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material);
+  quad.frustumCulled = false;
+  overlay.add(quad);
+
+  return {
+    resize(width, height) {
+      mask.setSize(width, height);
+      pixel.set(1 / width, 1 / height);
+    },
+    render(scene, camera) {
+      // Isolate the local player's meshes, then draw the glow under the normal scene.
+      const visibleLayers = camera.layers.mask;
+      renderer.setRenderTarget(mask);
+      camera.layers.set(playerFocusLayer);
+      renderer.render(scene, camera);
+      camera.layers.mask = visibleLayers;
+      renderer.setRenderTarget(null);
+      renderer.render(overlay, screen);
+      renderer.autoClear = false;
+      renderer.render(scene, camera);
+      renderer.autoClear = true;
+    },
+  };
 }
 
 function createImmersionMaterials() {
